@@ -1,11 +1,10 @@
 # Status — issue #25
 
-current_phase: guardrails
-guardrails_status: GATE_PENDING
+current_phase: architect
+guardrails_status: READY
 
 ## Notes
-- Node repo, built-in test runner (`npm test` → `node --test`), test files present.
-- Install: `npm ci` fails (no lockfile); `npm install` succeeded (zero deps).
-- Lint: not configured. Typecheck: not configured. Neither blocks.
-- CI: `.github/workflows/test.yml` runs `npm test` on PRs.
-- Full-suite command for the harness: `npm test` (written to `.git/lastlight-gate.sh`).
+- Plan: .lastlight/issue-25/architect-plan.md
+- Append `constantCase` to `src/case.js` (snakeCase-style split, uppercase, `_` join); 9 tests appended to `test/case.test.js`.
+- Gate: `npm test`. No lint/typecheck configured.
+- Issue body was not available to the architect; plan mirrors the snakeCase/kebabCase siblings.
