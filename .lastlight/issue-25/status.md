@@ -1,8 +1,9 @@
 # Status — issue #25
 
-current_phase: reviewer
+current_phase: complete
 reviewer_status: APPROVED
 guardrails_status: READY
+pr_number: 26
 
 ## Notes
 - Plan: .lastlight/issue-25/architect-plan.md
