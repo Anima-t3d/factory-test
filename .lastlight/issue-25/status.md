@@ -1,6 +1,7 @@
 # Status — issue #25
 
-current_phase: executor
+current_phase: reviewer
+reviewer_status: APPROVED
 guardrails_status: READY
 
 ## Notes
