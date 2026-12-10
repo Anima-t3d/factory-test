@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { camelCase, snakeCase, titleCase } from "../src/case.js";
+import { camelCase, kebabCase, snakeCase, titleCase } from "../src/case.js";
 
 test("uppercases the first letter of each word and lowercases the rest", () => {
   assert.equal(titleCase("hello WORLD"), "Hello World");
@@ -129,4 +129,49 @@ test("camelCase throws a TypeError for non-string text", () => {
   assert.throws(() => camelCase(null), TypeError);
   assert.throws(() => camelCase(undefined), TypeError);
   assert.throws(() => camelCase(42), TypeError);
+});
+
+test("kebabCase splits on spaces, underscores and case changes", () => {
+  assert.equal(kebabCase("Hello worldFoo_bar"), "hello-world-foo-bar");
+});
+
+test("kebabCase lowercases mixed-case and all-uppercase words", () => {
+  assert.equal(kebabCase("Hello WORLD"), "hello-world");
+  assert.equal(kebabCase("FOO_Bar"), "foo-bar");
+});
+
+test("kebabCase returns an empty string when there are no words", () => {
+  assert.equal(kebabCase(""), "");
+  assert.equal(kebabCase("   "), "");
+  assert.equal(kebabCase("- _ -"), "");
+});
+
+test("kebabCase drops leading, trailing and repeated separators", () => {
+  assert.equal(kebabCase("  hello __ world  "), "hello-world");
+  assert.equal(kebabCase("-foo--bar-"), "foo-bar");
+  assert.equal(kebabCase("foo\tbar\nbaz"), "foo-bar-baz");
+});
+
+test("kebabCase leaves kebab-case input unchanged", () => {
+  assert.equal(kebabCase("hello-world-foo"), "hello-world-foo");
+});
+
+test("kebabCase is the dash-joined form of snakeCase", () => {
+  assert.equal(kebabCase("helloWorld-foo bar"), "hello-world-foo-bar");
+  assert.equal(kebabCase(snakeCase("version2Beta")), "version2-beta");
+});
+
+test("kebabCase splits non-ASCII camelCase", () => {
+  assert.equal(kebabCase("gr\u00f6\u00dfeWert"), "gr\u00f6\u00dfe-wert");
+});
+
+test("kebabCase keeps a run of capitals together and other characters inside words", () => {
+  assert.equal(kebabCase("parseHTTPResponse"), "parse-httpresponse");
+  assert.equal(kebabCase("don't Stop"), "don't-stop");
+});
+
+test("kebabCase throws a TypeError for non-string text", () => {
+  assert.throws(() => kebabCase(null), TypeError);
+  assert.throws(() => kebabCase(undefined), TypeError);
+  assert.throws(() => kebabCase(42), TypeError);
 });
