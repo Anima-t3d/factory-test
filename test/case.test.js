@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { camelCase, kebabCase, snakeCase, titleCase } from "../src/case.js";
+import { camelCase, constantCase, kebabCase, snakeCase, titleCase } from "../src/case.js";
 
 test("uppercases the first letter of each word and lowercases the rest", () => {
   assert.equal(titleCase("hello WORLD"), "Hello World");
@@ -174,4 +174,50 @@ test("kebabCase throws a TypeError for non-string text", () => {
   assert.throws(() => kebabCase(null), TypeError);
   assert.throws(() => kebabCase(undefined), TypeError);
   assert.throws(() => kebabCase(42), TypeError);
+});
+
+test("constantCase splits on spaces, dashes, underscores and case changes", () => {
+  assert.equal(constantCase("helloWorld-foo bar"), "HELLO_WORLD_FOO_BAR");
+  assert.equal(constantCase("Hello worldFoo_bar"), "HELLO_WORLD_FOO_BAR");
+});
+
+test("constantCase uppercases mixed-case and lowercase words", () => {
+  assert.equal(constantCase("Hello wORLD"), "HELLO_W_ORLD");
+  assert.equal(constantCase("foo-bar"), "FOO_BAR");
+});
+
+test("constantCase returns an empty string when there are no words", () => {
+  assert.equal(constantCase(""), "");
+  assert.equal(constantCase("   "), "");
+  assert.equal(constantCase("- _ -"), "");
+});
+
+test("constantCase drops leading, trailing and repeated separators", () => {
+  assert.equal(constantCase("  hello -- world  "), "HELLO_WORLD");
+  assert.equal(constantCase("-foo__bar-"), "FOO_BAR");
+  assert.equal(constantCase("foo\tbar\nbaz"), "FOO_BAR_BAZ");
+});
+
+test("constantCase leaves CONSTANT_CASE input unchanged", () => {
+  assert.equal(constantCase("HELLO_WORLD_FOO"), "HELLO_WORLD_FOO");
+});
+
+test("constantCase is the uppercase form of snakeCase", () => {
+  assert.equal(constantCase(snakeCase("version2Beta")), "VERSION2_BETA");
+  assert.equal(constantCase("version2Beta"), "VERSION2_BETA");
+});
+
+test("constantCase splits non-ASCII camelCase and may change length", () => {
+  assert.equal(constantCase("größeWert"), "GRÖSSE_WERT");
+});
+
+test("constantCase keeps a run of capitals together and other characters inside words", () => {
+  assert.equal(constantCase("parseHTTPResponse"), "PARSE_HTTPRESPONSE");
+  assert.equal(constantCase("don't Stop"), "DON'T_STOP");
+});
+
+test("constantCase throws a TypeError for non-string text", () => {
+  assert.throws(() => constantCase(null), TypeError);
+  assert.throws(() => constantCase(undefined), TypeError);
+  assert.throws(() => constantCase(42), TypeError);
 });
