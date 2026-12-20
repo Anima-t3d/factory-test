@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { camelCase, constantCase, kebabCase, snakeCase, titleCase } from "../src/case.js";
+import { camelCase, constantCase, kebabCase, pascalCase, snakeCase, titleCase } from "../src/case.js";
 
 test("uppercases the first letter of each word and lowercases the rest", () => {
   assert.equal(titleCase("hello WORLD"), "Hello World");
@@ -220,4 +220,56 @@ test("constantCase throws a TypeError for non-string text", () => {
   assert.throws(() => constantCase(null), TypeError);
   assert.throws(() => constantCase(undefined), TypeError);
   assert.throws(() => constantCase(42), TypeError);
+});
+
+test("pascalCase splits on spaces, underscores, dashes and case changes", () => {
+  assert.equal(pascalCase("hello worldFoo-bar"), "HelloWorldFooBar");
+  assert.equal(pascalCase("foo-bar_baz qux"), "FooBarBazQux");
+});
+
+test("pascalCase capitalises every word and lowercases the rest", () => {
+  assert.equal(pascalCase("HELLO_WORLD"), "HelloWorld");
+  assert.equal(pascalCase("Hello wORLD"), "HelloWOrld");
+});
+
+test("pascalCase returns an empty string when there are no words", () => {
+  assert.equal(pascalCase(""), "");
+  assert.equal(pascalCase("   "), "");
+  assert.equal(pascalCase("- _ -"), "");
+});
+
+test("pascalCase drops leading, trailing and repeated separators", () => {
+  assert.equal(pascalCase("  hello -- world  "), "HelloWorld");
+  assert.equal(pascalCase("-foo__bar-"), "FooBar");
+  assert.equal(pascalCase("foo\tbar\nbaz"), "FooBarBaz");
+});
+
+test("pascalCase leaves PascalCase input unchanged", () => {
+  assert.equal(pascalCase("HelloWorldFoo"), "HelloWorldFoo");
+});
+
+test("pascalCase is camelCase with the first word capitalised", () => {
+  assert.equal(pascalCase(snakeCase("helloWorld-foo bar")), "HelloWorldFooBar");
+  assert.equal(pascalCase("version2Beta"), "Version2Beta");
+});
+
+test("pascalCase splits non-ASCII camelCase and may change length", () => {
+  assert.equal(pascalCase("größeWert"), "GrößeWert");
+  assert.equal(pascalCase("ßtraße"), "SStraße");
+});
+
+test("pascalCase keeps a run of capitals together and other characters inside words", () => {
+  assert.equal(pascalCase("parseHTTPResponse"), "ParseHttpresponse");
+  assert.equal(pascalCase("don't stop"), "Don'tStop");
+  assert.equal(pascalCase("version 2nd"), "Version2nd");
+});
+
+test("pascalCase does not split a surrogate pair", () => {
+  assert.equal(pascalCase("a \u{10428}\u{10428}"), "A\u{10400}\u{10428}");
+});
+
+test("pascalCase throws a TypeError for non-string text", () => {
+  assert.throws(() => pascalCase(null), TypeError);
+  assert.throws(() => pascalCase(undefined), TypeError);
+  assert.throws(() => pascalCase(42), TypeError);
 });
