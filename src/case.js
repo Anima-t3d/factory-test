@@ -161,3 +161,38 @@ export function constantCase(text) {
     .map((word) => word.toUpperCase())
     .join("_");
 }
+
+/**
+ * Pascal-case text: every word capitalised and joined with no separator, so
+ * "hello worldFoo-bar" becomes "HelloWorldFooBar".
+ *
+ * Words are split exactly as in `snakeCase`: on runs of whitespace, dashes
+ * ("-") and underscores ("_"), and at camelCase boundaries (a lowercase letter
+ * or digit followed by an uppercase letter). Leading, trailing and repeated
+ * separators are dropped, and input with no words returns "". Already
+ * PascalCased input comes back unchanged.
+ *
+ * Each word is capitalised as in `titleCase`: the first code point is
+ * uppercased and the rest lowercased, so a surrogate pair is never split and a
+ * character can change length ("ß" uppercases to "SS"). Any other character
+ * (punctuation, digits, accented letters, emoji) is kept inside its word as is;
+ * a word that starts with a non-letter keeps that character ("version 2nd"
+ * becomes "Version2nd"). A run of capitals is not split, so "parseHTTPResponse"
+ * becomes "ParseHttpresponse".
+ *
+ * @param {string} text
+ * @returns {string}
+ * @throws {TypeError} when `text` is not a string
+ */
+export function pascalCase(text) {
+  if (typeof text !== "string") {
+    throw new TypeError("text must be a string");
+  }
+
+  return text
+    .replace(/([\p{Ll}\p{Nd}])(\p{Lu})/gu, "$1 $2")
+    .split(/[\s_-]+/u)
+    .filter((word) => word !== "")
+    .map(capitalizeWord)
+    .join("");
+}
